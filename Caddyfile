@@ -1,0 +1,22 @@
+{$MCP_DOMAIN} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Só encaminha os caminhos que o servidor realmente usa; o resto dá 404.
+	@app path /mcp /authorize /token /register /revoke /health /.well-known/*
+	handle @app {
+		request_body {
+			max_size 2MB
+		}
+		reverse_proxy mcp:3000
+	}
+	handle {
+		respond 404
+	}
+}
